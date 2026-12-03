@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aula 8 - Relacionar Amigos e Países</title>
+<style>
+:root{--bg:#fafaf8;--card:#fff;--border:#e8e6e1;--text:#1a1a1a;--muted:#6b6b6b;--accent:#111;--accent2:#7c3aed;--radius:16px}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui;background:var(--bg);color:var(--text);line-height:1.6}
+#progress{position:fixed;top:0;left:0;height:3px;background:var(--accent2);width:0;z-index:100}
+.topbar{position:sticky;top:0;z-index:10;background:rgba(250,250,248,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;gap:16px;align-items:center;padding:12px 24px}
+.brand{font-family:Sora;font-weight:700;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.6}.title{font-family:Sora;font-weight:600;font-size:14px}
+.layout{display:flex;max-width:1380px;margin:0 auto}.sidebar{position:sticky;top:52px;align-self:flex-start;width:230px;padding:24px 16px;display:flex;flex-direction:column;gap:6px}
+.sidebar a{padding:8px 12px;border-radius:10px;text-decoration:none;color:var(--muted);font-size:13px;font-weight:500}.sidebar a.active,.sidebar a:hover{background:var(--card);color:var(--text);border:1px solid var(--border)}
+main{flex:1;padding:24px;max-width:1080px}.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:28px;margin-bottom:20px}
+.table-wrap{overflow:auto;border:1px solid var(--border);border-radius:12px}table{width:100%;border-collapse:collapse;font-size:13px}th{padding:8px 10px;background:#f5f3ff;border-bottom:1px solid var(--border);font-size:10px;text-transform:uppercase}td{padding:6px 10px;border-bottom:1px solid #f2f0eb}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.obj{border:1px solid var(--border);border-radius:12px;padding:10px}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}.schema{display:flex;gap:12px;align-items:center;margin:12px 0}.box{border:2px solid var(--border);border-radius:12px;padding:12px;flex:1}.box.pk{border-color:#a78bfa;background:#f5f3ff}.box.CE{border-color:#fbbf24;background:#fffbeb}.arrow{font-weight:700;text-align:center}
+.steps{display:flex;flex-direction:column;gap:10px}.step-item{display:flex;gap:12px;border:1px solid var(--border);border-radius:12px;padding:12px}.num{background:var(--accent2);color:#fff;border-radius:20px;padding:2px 10px;font-weight:700}
+.toolbar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.toolbar input,.toolbar select{padding:6px 10px;border:1px solid var(--border);border-radius:10px}
+button{padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);cursor:pointer;font-weight:600}.tip-box{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px;font-size:11px;margin-top:8px}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.stat{border:1px solid var(--border);border-radius:12px;padding:10px}
+@media(max-width:1000px){.layout{flex-direction:column}.sidebar{position:static;flex-direction:row;overflow:auto}.two-col,.grid3{grid-template-columns:1fr}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="progress"></div>
+<header class="topbar"><div class="brand">Módulo 3 • Aula 8</div><div class="title">Relacionar Amigos ↔ Países • Normalização</div></header>
+<div class="layout">
+<nav class="sidebar">
+<a href="#objetivo" class="active">Objetivo</a><a href="#problema">O Problema</a><a href="#normalizacao">Normalização</a><a href="#atividade">Atividade</a><a href="#simulador">Simulador</a><a href="#resumo">Resumo & Quiz</a>
+</nav>
+<main>
+<section id="objetivo" class="card hero">
+<span class="badge">Excel • BD Relacional • 1-N</span>
+<h1>De duas tabelas soltas para uma <em>Base de Dados Relacional</em></h1>
+<p>Agora o livro "Tour_Radical" tem duas tabelas. A <strong>Tabela_Amigos</strong> e a <strong>Tabela_Paises</strong>. Os amigos vivem nos países. Agora vai aprender a normalizar a informação.</p>
+</section>
+
+<section id="problema" class="card">
+<h2>❌ Problema - Tabela_Amigos NÃO está NORMALIZADA</h2>
+<div class="table-wrap" style="margin-top:16px"><table><thead><tr><th>Nome</th><th>Características</th><th>País</th><th>Cidade</th><th>Fortuna</th><th>Proveniência</th></tr></thead><tbody><tr><td>Chloé "Sky" Sterling</td><td>Cabelo platinado curto, olhos azuis claros...</td><td>Austrália</td><td>Sydney</td><td>€900M</td><td>Herdeira de minas de opala</td></tr><tr><td>Tane "Manaia" Waititi</td><td>Maori com tatuagem facial tradicional...</td><td>Nova Zelândia</td><td>Auckland</td><td>€1.2B</td><td>Empresas de software IA</td></tr></tbody></table></div>
+<p class="muted small">PAÍS E CIDADE repetidos → redundância, anomalia de atualização e eliminação.</p>
+</section>
+
+<section id="normalizacao" class="card">
+<h2>Normalização em 3 passos</h2>
+<div class="steps">
+<div class="step-item"><span class="num">1NF</span><div><b>1ª Forma Normal</b>-><small>Duas tabelas separadas, cada célula 1 valor.</small></div></div>
+<div class="step-item"><span class="num">2NF</span><div><b>2ª Forma Normal</b>-><small>Dados de cada país dependem só do ID_Pais → tabela própria.</small></div></div>
+<div class="step-item"><span class="num">3NF</span><div><b>3ª Forma Normal</b>-><small>Salário, População ficam só em Países. Amigos só no nome do País.</small></div></div>
+<hr>
+ <img src="assets/img/normalizacao.png"/>
+ <hr>
+</div>
+<div class="grid3">
+ 
+<div class="obj"><b>Tabela_Amigos</b><small><br>ID (CP), Nome, Carateristicas, ..., ID_Pais (CE).</small></div>
+<div class="obj"><b>Tabela_Paises</b><small><br>ID_Pais (CP), País, População, ...</small></div>
+<div class="obj"><b>Relação 1-N</b><small><br>1 País tem N Amigos</small></div>
+</div>
+<div class="schema"><div class="box CP">Tabela_Paises<br><b>ID_País (CP) -> (CP): Chave Primária</b></div><div class="arrow">1 ─── ∞</div><div class="box CE">Tabela_Amigos<br><b>ID_País (CE) -> (CE): Chave Estrangeira</b></div></div>
+</section>
+
+<section id="atividade" class="card">
+<h2>Atividade Prática (10 passos)</h2>
+<ol class="checklist" id="checklistAtv">
+<li><label><input type="checkbox"> Abrir o livro <code>Tour_Radical</code> do OneDrive</label></li>
+<li><label><input type="checkbox"> Na Tabela_Amigos remover os campos PAÍS e CIDADE</label></li>
+<li><label><input type="checkbox"> Na Tabela_Amigos inserir dois novos campos no início da tabela ID_Amigo e no fim da tabela ID_Pais</label></li>
+<li><label><input type="checkbox"> No campo ID_Amigo preencher cada registo com 1, 2, 3 até 10.</label></li>
+<li><label><input type="checkbox"> Na Tabela_Paises inserir um novo campo no início da tabela ID_Pais</label></li>
+<li><label><input type="checkbox"> No campo ID_Pais preencher cada registo com 1, 2, 3 até 10.</label></li>
+<li><label><input type="checkbox"> Criar uma nova folha e mudar o nome para "Consultar_Base_Dados"</label></li>
+<li><label><input type="checkbox"> Selecionar a célula B2 dessa nova folha e selecionar Dados -> Validação de Dados -> Lista -> Origem -> =Amigos!B2:B11 -> Aplicar</b></label></li>
+<li><label><input type="checkbox"> Selecionar a célula D2  e escrever a fórmula <b>=PROCV(B2;Tabela_Amigos[[nome]:[foto]];3;FALSO)</b></label></li>
+<li><label><input type="checkbox"> Formate a folha para ficar igual à figura abaixo</label></li>
+<img src="assets/img/procv.png" width="80%"/>
+</ol>
+</section>
+
+<section id="simulador" class="card">
+<h2>Simulador - Relacionamento 1 para N</h2>
+<div class="two-col">
+<div><h4>🌍 Tabela_Paises (CP)</h4><div class="table-wrap"><table id="tPaises"><thead><tr><th>País</th><th>Bandeira</th><th>Salário</th><th>População</th><th></th></tr></thead><tbody></tbody></table></div><!--button id="editPaisBtn">Editar salário Portugal</button--></div>
+<div><h4>🧑 Tabela_Amigos (CE)</h4><div class="toolbar"><input id="searchAmigo" placeholder="Filtrar..."><select id="filterPais"><option value="">Todos</option></select><button id="addAmigo">+ Amigo</button></div><div class="table-wrap"><table id="tAmigos"><thead><tr><th>ID</th><th>Nome</th><th>País</th><th>Bandeira</th><th>Salário</th></tr></thead><tbody></tbody></table></div></div>
+</div>
+<div id="demoResult" class="tip-box" style="margin-top:10px"></div>
+<div class="stats-grid"><div class="stat"><b>Total Amigos</b><br><span id="statAmigos">-</span></div><div class="stat"><b>Por País</b><br><span id="statPorPais">-</span></div><div class="stat"><b>Redundância evitada</b><br><span id="statRed">-</span></div></div>
+</section>
+
+<section id="resumo" class="card">
+<h2>Resumo & Quiz</h2>
+<p>Normalizar tabelas no Excel significa reorganizar e padronizar os dados para que estejam consistentes, sem redundâncias e prontos para análise, eliminando repetições e ajustando formatos ou escalas</p>
+<div id="quiz"></div>
+</section>
+</main>
+</div>
+<script>
+    let paises=[{id:1,pais:"Australia",bandeira:"🇦🇺",img:"https://flagcdn.com/w80/au.png",salario:13.59,pop:27490921},{id:2,pais:"Brazil",bandeira:"🇧🇷",img:"https://flagcdn.com/w80/br.png",salario:1.53,pop:221359387},{id:3,pais:"Portugal",bandeira:"🇵🇹",img:"https://flagcdn.com/w80/pt.png",salario:3.78,pop:10194277}];
+let amigos=[{id:1,nome:"Chloe",paisId:3},{id:2,nome:"Tane",paisId:3},{id:3,nome:"Jacques",paisId:2},{id:4,nome:"Ana",paisId:1}];
+function getPais(id){return paises.find(p=>p.id===id);}
+function renderPaises(){
+ const tbody=document.querySelector("#tPaises tbody");tbody.innerHTML="";
+ paises.forEach(p=>{const tr=document.createElement("tr");tr.innerHTML=`<td>${p.pais}</td><td><img src="${p.img}" style="width:36px;height:24px"> ${p.bandeira}</td><td>$${p.salario}</td><td>${p.pop.toLocaleString()}</td><!--td><button onclick="delPais(${p.id})">✕</button></td-->`;tbody.appendChild(tr);});
+ const sel=document.getElementById("filterPais");sel.innerHTML='<option value="">Todos</option>';paises.forEach(p=>{const o=document.createElement("option");o.value=p.id;o.textContent=p.pais;sel.appendChild(o);});
+}
+function renderAmigos(){
+ const tbody=document.querySelector("#tAmigos tbody");tbody.innerHTML="";
+ const f=document.getElementById("searchAmigo").value.toLowerCase();
+ const fp=document.getElementById("filterPais").value;
+ let list=[...amigos];if(f)list=list.filter(a=>a.nome.toLowerCase().includes(f));if(fp)list=list.filter(a=>String(a.paisId)===fp);
+ list.forEach(a=>{
+  const p=getPais(a.paisId);const isInvalid=!p;
+  const opts=paises.map(pp=>`<option value="${pp.id}" ${pp.id===a.paisId?'selected':''}>${pp.id}-${pp.pais}</option>`).join("")+`<option value="99" ${a.paisId===99?'selected':''}>99-INEXISTENTE</option>`;
+  const tr=document.createElement("tr");tr.style.background=isInvalid?"#fef2f2":"";
+  tr.innerHTML=`<td>${a.id}</td><td>${a.nome}</td><td><select data-id="${a.id}">${opts}</select>${isInvalid?'<small style="color:red"> CE inválida!</small>':''}</td><td>${p?`<img src="${p.img}" style="width:28px"> ${p.bandeira}`:'-'}</td><td>${p?`$${p.salario}`:'-'}</td><!--td><button onclick="delAmigo(${a.id})">✕</button></td-->`;
+  tbody.appendChild(tr);
+ });
+ tbody.querySelectorAll("select").forEach(el=>el.addEventListener("change",e=>{const am=amigos.find(x=>x.id==e.target.dataset.id||x.id==parseInt(e.target.parentElement.parentElement.firstChild.textContent)); if(!am)return; const id=parseInt(el.closest("tr").firstChild.textContent); const a2=amigos.find(x=>x.id===id); a2.paisId=parseInt(e.target.value); renderAmigos(); updateStats();}));
+ updateStats(list);
+}
+function updateStats(list){
+ document.getElementById("statAmigos").textContent=amigos.length;
+ document.getElementById("statRed").textContent=`${amigos.length-paises.length} repetições evitadas`;
+ const porPais={};amigos.forEach(a=>{const p=getPais(a.paisId);const n=p?p.pais:"Inválido";porPais[n]=(porPais[n]||0)+1;});document.getElementById("statPorPais").innerHTML=Object.entries(porPais).map(([k,v])=>`${k}: ${v}`).join("<br>");
+}
+window.delPais=id=>{if(amigos.some(a=>a.paisId===id)){alert("Não podes apagar! Há amigos ligados (integridade referencial).");return;}paises=paises.filter(p=>p.id!==id);renderPaises();renderAmigos();};
+window.delAmigo=id=>{amigos=amigos.filter(a=>a.id!==id);renderAmigos();};
+document.getElementById("addAmigo").onclick=()=>{const nid=Math.max(...amigos.map(a=>a.id),0)+1;amigos.push({id:nid,nome:"Novo Amigo",paisId:1});renderAmigos();};
+//document.getElementById("editPaisBtn").onclick=()=>{const p=paises.find(x=>x.pais==="Portugal");const ns=prompt(`Novo salário Portugal (atual $${p.salario}):`,"5.00");if(ns){p.salario=parseFloat(ns);renderPaises();renderAmigos();document.getElementById("demoResult").innerHTML=`✅ Mudaste Portugal para $${p.salario}. Todos os amigos de Portugal atualizaram automaticamente! Vantagem da normalização!`;}};
+document.getElementById("searchAmigo").oninput=renderAmigos;document.getElementById("filterPais").onchange=renderAmigos;
+renderPaises();renderAmigos();
+window.addEventListener("scroll",()=>{const s=window.scrollY/(document.body.scrollHeight-window.innerHeight)*100;document.getElementById("progress").style.width=s+"%";});
+const quizData=[{q:"O que é CP?",opts:["ID único","Fórmula"],a:0},{q:"CE País é:",opts:["Aponta para o País","Nome país"],a:0},{q:"Relação 1-N?",opts:["1 País - N Amigos","1 Amigo - N Países"],a:0},{q:"=PROCV correto?",opts:["=PROCV(J2;Tabela_Paises;2)","==PROCV(J2;Tabela_Amigos;2)"],a:0}];
+const quizEl=document.getElementById("quiz");if(quizEl){quizData.forEach((it,i)=>{const d=document.createElement("div");d.innerHTML=`<p>${i+1}. ${it.q}</p>`;it.opts.forEach((o,idx)=>{const b=document.createElement("button");b.textContent=o;b.style="display:block;width:100%;margin:4px 0;padding:8px";b.onclick=()=>{b.style.background=idx===it.a?"#dcfce7":"#fee2e2";};d.appendChild(b);});quizEl.appendChild(d);});}
+</script>
+</body>
+</html>
